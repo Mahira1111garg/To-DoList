@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - TaskMaster Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 500px;">
+            <div class="auth-header" style="margin-bottom: 30px;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">❌</div>
+                <h2>Oops!</h2>
+                <p><%= message %></p>
+            </div>
+
+            <p style="text-align: center; color: #718096; margin-bottom: 30px;">
+                The page you're looking for doesn't exist or an error occurred.
+            </p>
+
+            <div style="display: flex; gap: 10px;">
+                <% if (user) { %>
+                    <a href="/" class="btn btn-primary">← Back to Tasks</a>
+                    <a href="/logout" class="btn btn-secondary">Logout</a>
+                <% } else { %>
+                    <a href="/login" class="btn btn-primary">← Back to Login</a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

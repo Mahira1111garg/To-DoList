@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - TaskMaster Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>👤 My Profile</h1>
+                <p>View your task statistics and account information</p>
+            </div>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">← Back to Tasks</a>
+                <a href="/logout" class="btn btn-danger" style="width: auto; padding: 10px 20px;">Logout</a>
+            </div>
+        </div>
+
+        <!-- Profile Info -->
+        <div class="add-todo-section">
+            <div class="add-todo-title">📊 Account Information</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div>
+                    <label style="text-transform: uppercase; font-size: 0.85rem; color: #718096;">Username</label>
+                    <p style="font-size: 1.5rem; font-weight: 600; margin-top: 8px;">@<%= user %></p>
+                </div>
+                <div>
+                    <label style="text-transform: uppercase; font-size: 0.85rem; color: #718096;">Member Since</label>
+                    <p style="font-size: 1.2rem; font-weight: 600; margin-top: 8px;">
+                        <% if (createdAt) { %>
+                            <%= new Date(createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>
+                        <% } else { %>
+                            Not available
+                        <% } %>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.total %></div>
+                <div class="stat-label">Total Tasks Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.completed %></div>
+                <div class="stat-label">Tasks Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    <% if (stats.total > 0) { %>
+                        <%= Math.round((stats.completed / stats.total) * 100) %>%
+                    <% } else { %>
+                        0%
+                    <% } %>
+                </div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.pending %></div>
+                <div class="stat-label">Pending Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.overdue %></div>
+                <div class="stat-label">Overdue Tasks</div>
+            </div>
+        </div>
+
+        <!-- Achievement Badges -->
+        <div class="add-todo-section">
+            <div class="add-todo-title">🏆 Achievements</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px;">
+                <% if (stats.total >= 1) { %>
+                    <div style="background: linear-gradient(135deg, #fbbf24, #f97316); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">📝</div>
+                        <div style="font-weight: 600;">First Task</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">Created first task</div>
+                    </div>
+                <% } %>
+                
+                <% if (stats.completed >= 1) { %>
+                    <div style="background: linear-gradient(135deg, #10b981, #059669); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">✅</div>
+                        <div style="font-weight: 600;">First Win</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">Completed a task</div>
+                    </div>
+                <% } %>
+                
+                <% if (stats.completed >= 5) { %>
+                    <div style="background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">⚡</div>
+                        <div style="font-weight: 600;">Productive!</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">5 tasks completed</div>
+                    </div>
+                <% } %>
+                
+                <% if (stats.completed >= 10) { %>
+                    <div style="background: linear-gradient(135deg, #ec4899, #f43f5e); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">🚀</div>
+                        <div style="font-weight: 600;">Power User</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">10 tasks completed</div>
+                    </div>
+                <% } %>
+                
+                <% if (stats.total >= 20) { %>
+                    <div style="background: linear-gradient(135deg, #f59e0b, #dc2626); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">📚</div>
+                        <div style="font-weight: 600;">Task Master</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">20 tasks created</div>
+                    </div>
+                <% } %>
+                
+                <% if (stats.pending === 0 && stats.total > 0) { %>
+                    <div style="background: linear-gradient(135deg, #06b6d4, #0891b2); padding: 15px; border-radius: 8px; text-align: center; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 8px;">👑</div>
+                        <div style="font-weight: 600;">All Clear</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px;">All tasks completed</div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="add-todo-section">
+            <div class="add-todo-title">💡 Pro Tips</div>
+            <ul style="list-style: none; margin-top: 15px;">
+                <li style="padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px;">
+                    <span style="font-size: 1.5rem; min-width: 30px;">⏰</span>
+                    <div>Set due dates for your tasks to stay organized and never miss a deadline</div>
+                </li>
+                <li style="padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px;">
+                    <span style="font-size: 1.5rem; min-width: 30px;">🎯</span>
+                    <div>Use priorities to focus on what matters most - high priority tasks first!</div>
+                </li>
+                <li style="padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px;">
+                    <span style="font-size: 1.5rem; min-width: 30px;">🔍</span>
+                    <div>Use the search and filter features to quickly find specific tasks</div>
+                </li>
+                <li style="padding: 10px 0; display: flex; gap: 10px;">
+                    <span style="font-size: 1.5rem; min-width: 30px;">🌙</span>
+                    <div>Toggle dark mode for comfortable viewing at night - check the top right!</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle (same as main page)
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

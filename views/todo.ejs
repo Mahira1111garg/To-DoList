@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks - TaskMaster Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="notificationContainer"></div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>👋 Welcome, <%= user %></h1>
+                <p>Let's make today productive!</p>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">🌙</button>
+                <a href="/profile" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">👤 Profile</a>
+                <a href="/logout" class="btn btn-danger" style="width: auto; padding: 10px 20px;">Logout</a>
+            </div>
+        </div>
+
+        <!-- Message Display -->
+        <% if (message) { %>
+            <% if (typeof message === 'object' && message.type === 'success') { %>
+                <div class="success-message">
+                    <%= message.text %>
+                </div>
+            <% } else if (typeof message === 'object' && message.type === 'error') { %>
+                <div class="error-message">
+                    <%= message.text %>
+                </div>
+            <% } %>
+        <% } %>
+
+        <!-- Pomodoro Timer -->
+        <div class="pomodoro-section">
+            <div class="pomodoro-title">⏱️ Pomodoro Timer</div>
+            <div class="pomodoro-display" id="pomodoroDisplay">25:00</div>
+            <button class="pomodoro-btn" id="pomodoroBtn" onclick="startPomodoro()">▶ Start</button>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.total %></div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.completed %></div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.pending %></div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><%= stats.overdue %></div>
+                <div class="stat-label">Overdue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">
+                    <% if (stats.total > 0) { %>
+                        <%= Math.round((stats.completed / stats.total) * 100) %>%
+                    <% } else { %>
+                        0%
+                    <% } %>
+                </div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="streak-badge" style="width: 100%; justify-content: center;">
+                    🔥 <%= stats.streak %> Day Streak
+                </div>
+                <div class="stat-label">Productivity</div>
+            </div>
+        </div>
+
+        <!-- Tools Section -->
+        <div class="add-todo-section">
+            <div class="add-todo-title">🛠️ Tools & Actions</div>
+            <div class="import-export-section">
+                <button class="import-export-btn" onclick="exportTasks()">📥 Export Tasks</button>
+                <button class="import-export-btn" onclick="importTasks()">📤 Import Tasks</button>
+            </div>
+        </div>
+
+        <!-- Add Todo Section -->
+        <div class="add-todo-section">
+            <div class="add-todo-title">➕ Add New Task</div>
+            <form method="POST" action="/add">
+                <div class="form-row">
+                    <input 
+                        type="text" 
+                        name="item" 
+                        placeholder="What needs to be done today?" 
+                        required
+                        minlength="3"
+                        maxlength="200"
+                    />
+                    <button type="submit" class="btn btn-primary" style="width: auto;">Add Task</button>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <select name="priority" style="flex: 1;">
+                            <option value="low">🟢 Low Priority</option>
+                            <option value="medium" selected>🟡 Medium Priority</option>
+                            <option value="high">🔴 High Priority</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select name="category" style="flex: 1;">
+                            <option value="General">📂 General</option>
+                            <option value="Work">💼 Work</option>
+                            <option value="Personal">👤 Personal</option>
+                            <option value="Shopping">🛒 Shopping</option>
+                            <option value="Health">❤️ Health</option>
+                            <option value="Learning">📚 Learning</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input 
+                            type="date" 
+                            name="dueDate" 
+                            placeholder="Set due date"
+                        />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <input 
+                        type="text" 
+                        name="notes" 
+                        placeholder="Add notes to your task..." 
+                        maxlength="500"
+                    />
+                </div>
+            </form>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label for="searchInput">🔍 Search Tasks</label>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search by name or notes..."
+                    />
+                </div>
+                <div class="filter-group">
+                    <label for="priorityFilter">Priority</label>
+                    <select id="priorityFilter">
+                        <option value="all">All Priorities</option>
+                        <option value="high">🔴 High</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="low">🟢 Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="General">📂 General</option>
+                        <option value="Work">💼 Work</option>
+                        <option value="Personal">👤 Personal</option>
+                        <option value="Shopping">🛒 Shopping</option>
+                        <option value="Health">❤️ Health</option>
+                        <option value="Learning">📚 Learning</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="all">All Tasks</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="starred">⭐ Starred</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Todo List -->
+        <div class="todo-section">
+            <div class="todo-section-title">📋 My Tasks</div>
+            
+            <% if (todos.length === 0) { %>
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎉</div>
+                    <div class="empty-state-text">No tasks yet! Add one to get started.</div>
+                </div>
+            <% } else { %>
+                <ul class="todos-list">
+                    <% todos.forEach(function(todo, index) { %>
+                        <li class="todo-item <%= todo.completed ? 'completed' : '' %>" 
+                            data-id="<%= todo.id %>" 
+                            data-priority="<%= todo.priority %>" 
+                            data-status="<%= todo.completed ? 'completed' : 'pending' %>"
+                            data-category="<%= todo.category || 'General' %>"
+                            data-starred="<%= todo.starred %>">
+                            
+                            <input type="checkbox" class="todo-checkbox" onchange="toggleTodoSelection('<%= todo.id %>')" />
+                            
+                            <div class="todo-content" style="flex: 1;">
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                    <div class="todo-text"><%= todo.text %></div>
+                                    <button class="star-btn <%= todo.starred ? 'starred' : '' %>" 
+                                        onclick="starTodo('<%= todo.id %>', this)" 
+                                        title="<%= todo.starred ? 'Unstar' : 'Star' %>">
+                                        <%= todo.starred ? '⭐' : '☆' %>
+                                    </button>
+                                </div>
+                                
+                                <div class="todo-meta">
+                                    <span class="priority-badge <%= todo.priority %>">
+                                        <% if (todo.priority === 'high') { %>🔴<% } else if (todo.priority === 'medium') { %>🟡<% } else { %>🟢<% } %>
+                                        <%= todo.priority %>
+                                    </span>
+                                    <span class="category-tag"><%= todo.category || 'General' %></span>
+                                    <% if (todo.dueDate) { %>
+                                        <span class="due-date <%= new Date(todo.dueDate) < new Date() && !todo.completed ? 'overdue' : '' %>">
+                                            📅 <%= new Date(todo.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                                            <% if (new Date(todo.dueDate) < new Date() && !todo.completed) { %><span style="color: var(--danger);">(Overdue)</span><% } %>
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <% if (todo.notes) { %>
+                                    <div class="todo-notes">📝 <%= todo.notes %></div>
+                                <% } %>
+
+                                <% if (todo.subtasks && todo.subtasks.length > 0) { %>
+                                    <div class="subtasks-container" id="subtasks-<%= todo.id %>">
+                                        <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 10px;">
+                                            ✓ Subtasks (<%= todo.subtasks.filter(s => s.completed).length %>/<%= todo.subtasks.length %>)
+                                        </div>
+                                        <% todo.subtasks.forEach(function(subtask) { %>
+                                            <div class="subtask-item <%= subtask.completed ? 'completed' : '' %>" data-id="<%= subtask.id %>">
+                                                <input type="checkbox" <%= subtask.completed ? 'checked' : '' %> onchange="toggleSubtask('<%= todo.id %>', '<%= subtask.id %>')">
+                                                <span><%= subtask.text %></span>
+                                                <button class="btn-x" onclick="deleteSubtask('<%= todo.id %>', '<%= subtask.id %>')">×</button>
+                                            </div>
+                                        <% }); %>
+                                        <button class="add-subtask-btn" onclick="addSubtask('<%= todo.id %>')">+ Add Subtask</button>
+                                    </div>
+                                <% } else { %>
+                                    <button class="add-subtask-btn" onclick="addSubtask('<%= todo.id %>')" style="margin-top: 10px;">+ Add Subtask</button>
+                                <% } %>
+                            </div>
+
+                            <div class="todo-actions">
+                                <button class="action-btn complete" onclick="toggleTodo('<%= todo.id %>', this)" title="Mark complete/incomplete">
+                                    <% if (todo.completed) { %>↩️<% } else { %>✓<% } %>
+                                </button>
+                                <button class="action-btn edit" onclick="editTodo('<%= todo.id %>', this)" 
+                                    data-text="<%= todo.text %>" 
+                                    data-priority="<%= todo.priority %>" 
+                                    data-date="<%= todo.dueDate || '' %>" 
+                                    data-category="<%= todo.category || 'General' %>" 
+                                    data-notes="<%= todo.notes || '' %>">
+                                    ✏️
+                                </button>
+                                <button class="action-btn delete" onclick="deleteTodo('<%= todo.id %>')">
+                                    🗑️
+                                </button>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Bulk Operations Panel -->
+    <div class="bulk-panel" id="bulkPanel">
+        <span>📌 <span id="selectedCount">0</span> selected</span>
+        <button class="btn btn-success" onclick="bulkComplete()" style="width: auto;">✓ Complete All</button>
+        <button class="btn btn-primary" style="width: auto;" onclick="document.getElementById('priorityMenu').style.display = 
+            document.getElementById('priorityMenu').style.display === 'block' ? 'none' : 'block'">
+            Change Priority
+        </button>
+        <div id="priorityMenu" style="display: none; position: absolute; background: white; border-radius: 6px; box-shadow: var(--shadow); min-width: 150px;">
+            <button class="bulk-menu-item" onclick="bulkPriority('high'); document.getElementById('priorityMenu').style.display='none'">🔴 High</button>
+            <button class="bulk-menu-item" onclick="bulkPriority('medium'); document.getElementById('priorityMenu').style.display='none'">🟡 Medium</button>
+            <button class="bulk-menu-item" onclick="bulkPriority('low'); document.getElementById('priorityMenu').style.display='none'">🟢 Low</button>
+        </div>
+        <button class="btn btn-danger" onclick="bulkDelete()" style="width: auto;">🗑️ Delete All</button>
+        <button class="btn btn-secondary" onclick="deselectAllTodos()" style="width: auto;">Clear</button>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editItem">Task</label>
+                    <input 
+                        type="text" 
+                        id="editItem" 
+                        name="item" 
+                        required
+                        minlength="3"
+                        maxlength="200"
+                    />
+                </div>
+                <div class="form-group">
+                    <label for="editPriority">Priority</label>
+                    <select id="editPriority" name="priority">
+                        <option value="low">🟢 Low</option>
+                        <option value="medium" selected>🟡 Medium</option>
+                        <option value="high">🔴 High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editCategory">Category</label>
+                    <select id="editCategory" name="category">
+                        <option value="General">📂 General</option>
+                        <option value="Work">💼 Work</option>
+                        <option value="Personal">👤 Personal</option>
+                        <option value="Shopping">🛒 Shopping</option>
+                        <option value="Health">❤️ Health</option>
+                        <option value="Learning">📚 Learning</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editDueDate">Due Date</label>
+                    <input type="date" id="editDueDate" name="dueDate" />
+                </div>
+                <div class="form-group">
+                    <label for="editNotes">Notes</label>
+                    <textarea id="editNotes" name="notes" style="width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 6px; font-family: inherit; resize: vertical; min-height: 80px;"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" style="width: auto;" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="width: auto;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/main.js"></script>
+    <script>
+        let currentEditId = null;
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+        
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const darkMode = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', darkMode);
+            themeToggle.textContent = darkMode ? '☀️' : '🌙';
+        });
+
+        // Modal functions
+        function openModal(id, text, priority, dueDate, category, notes) {
+            currentEditId = id;
+            document.getElementById('editItem').value = text;
+            document.getElementById('editPriority').value = priority;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editDueDate').value = dueDate || '';
+            document.getElementById('editNotes').value = notes || '';
+            document.getElementById('editModal').classList.add('show');
+            document.getElementById('editItem').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('show');
+            currentEditId = null;
+        }
+
+        function editTodo(id, btn) {
+            const text = btn.dataset.text || '';
+            const priority = btn.dataset.priority || 'medium';
+            const dueDate = btn.dataset.date || '';
+            const category = btn.dataset.category || 'General';
+            const notes = btn.dataset.notes || '';
+            
+            openModal(id, text, priority, dueDate, category, notes);
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const item = document.getElementById('editItem').value;
+            const priority = document.getElementById('editPriority').value;
+            const dueDate = document.getElementById('editDueDate').value;
+            const category = document.getElementById('editCategory').value;
+            const notes = document.getElementById('editNotes').value;
+
+            try {
+                const response = await fetch(`/edit/${currentEditId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `item=${encodeURIComponent(item)}&priority=${priority}&dueDate=${dueDate}&category=${encodeURIComponent(category)}&notes=${encodeURIComponent(notes)}`
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    setTimeout(() => location.reload(), 500);
+                } else {
+                    showNotification('Error updating task', 'error');
+                }
+            } catch (err) {
+                showNotification('Error updating task', 'error');
+            }
+        });
+
+        // Toggle todo completion
+        async function toggleTodo(id, btn) {
+            try {
+                const response = await fetch(`/toggle/${id}`, { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    location.reload();
+                }
+            } catch (err) {
+                showNotification('Error updating task', 'error');
+            }
+        }
+
+        // Delete todo
+        async function deleteTodo(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                try {
+                    const response = await fetch(`/delete/${id}`, { method: 'POST' });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        showNotification(result.message, 'success');
+                        setTimeout(() => location.reload(), 500);
+                    }
+                } catch (err) {
+                    showNotification('Error deleting task', 'error');
+                }
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            // Ctrl+A or Cmd+A to select all
+            if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+                e.preventDefault();
+                selectAllTodos();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - TaskMaster Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Join TaskMaster and boost your productivity</p>
+            </div>
+
+            <% if (error) { %>
+                <div class="error-message">
+                    ⚠️ <%= error %>
+                </div>
+            <% } %>
+
+            <form method="POST" action="/register">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username"
+                        name="username" 
+                        placeholder="Choose a username (3+ characters)" 
+                        required
+                        minlength="3"
+                        pattern="[a-zA-Z0-9_-]+"
+                        title="Only letters, numbers, hyphens, and underscores"
+                    />
+                    <small style="color: #718096;">3-20 characters: letters, numbers, hyphens, underscores</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password"
+                        name="password" 
+                        placeholder="Create a strong password" 
+                        required
+                        minlength="6"
+                        onchange="updateStrength()"
+                    />
+                    <div class="strength-meter">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Password strength: Weak</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword"
+                        name="confirmPassword" 
+                        placeholder="Confirm your password" 
+                        required
+                        minlength="6"
+                    />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+
+            <div class="auth-links">
+                <p>Already have an account? <a href="/login">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateStrength() {
+            const password = document.getElementById('password').value;
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let label = 'Weak';
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            bar.className = 'strength-bar';
+            if (strength === 1) {
+                bar.classList.add('weak');
+                label = 'Weak';
+            } else if (strength === 2 || strength === 3) {
+                bar.classList.add('medium');
+                label = 'Medium';
+            } else if (strength === 4) {
+                bar.classList.add('strong');
+                label = 'Strong';
+            }
+            
+            text.textContent = `Password strength: ${label}`;
+        }
+
+        // Validate passwords match
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirm) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+            }
+        });
+
+        // Auto-focus first input
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>
